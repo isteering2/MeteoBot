@@ -12,4 +12,3 @@ OPENWEATHERMAP_TOKEN = os.getenv("OPENWEATHERMAP_TOKEN")
 run_bot(TELEGRAM_TOKEN, OPENWEATHERMAP_TOKEN)
 data = get_weather("Tokyo", OPENWEATHERMAP_TOKEN)
 
-print(format_weather(data))

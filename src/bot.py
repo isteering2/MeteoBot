@@ -10,7 +10,7 @@ async def meteo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     openweather_token = context.bot_data['openweather_token']
     city = context.args[0]
     data = get_weather(city, openweather_token)
-    await update.message.reply_text(format_weather(data))
+    await update.message.reply_text(format_weather(data), parse_mode='Markdown')
 
 def run_bot(TELEGRAM_TOKEN, OPENWEATHER_TOKEN):
     application = ApplicationBuilder().token(TELEGRAM_TOKEN).build()
