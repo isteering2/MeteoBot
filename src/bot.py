@@ -1,13 +1,23 @@
 from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes
 from telegram import Update
+from meteo import get_weather, format_weather
+
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-        await context.bot.send_message(chat_id=update.effective_chat.id, text="Bonjour je suis ton assistant météo")
+    await context.bot.send_message(chat_id=update.effective_chat.id, text="Bonjour je suis ton assistant météo")
 
+async def meteo(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    openweather_token = context.bot_data['openweather_token']
+    city = context.args[0]
+    data = get_weather(city, openweather_token)
+    await update.message.reply_text(format_weather(data))
 
-def run_bot(TELEGRAM_TOKEN):
+def run_bot(TELEGRAM_TOKEN, OPENWEATHER_TOKEN):
     application = ApplicationBuilder().token(TELEGRAM_TOKEN).build()
     start_handler = CommandHandler('start', start)
+    application.bot_data['openweather_token'] = OPENWEATHER_TOKEN
+    meteo_handler = CommandHandler('meteo', meteo)
     application.add_handler(start_handler)
+    application.add_handler(meteo_handler)
         
     application.run_polling()
