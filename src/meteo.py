@@ -3,9 +3,13 @@ from datetime import datetime, timedelta, timezone
 KELVIN = 273.15
 
 def get_weather(city, KEY):
-    response = requests.get(f"https://api.openweathermap.org/data/2.5/weather?q={city}&appid={KEY}&lang=fr")
-    return response.json()
-
+    response = requests.get(f"https://api.openweathermap.org/data/2.5/weather?q={city}&appid={KEY}&lang=fr").json()
+    # test if the response is empty
+    if response['cod'] != 200:
+        return
+    else:
+        return response
+    
 def format_weather(data):
     # import data
     city = data['name']

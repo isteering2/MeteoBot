@@ -8,26 +8,41 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def meteo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     openweather_token = context.bot_data['openweather_token']
+
+    if not context.args:
+            await update.message.reply_text("⚠️ *Veuillez entrer un nom de ville.*\nExemple : `/meteo Paris`", parse_mode='Markdown') 
+            return 
     city = context.args[0]
     data = get_weather(city, openweather_token)
+    if data is None:
+         await update.message.reply_text("⚠️ *Ville introuvable.*\n Vérifiez le nom et réessayez.", parse_mode="Markdown")
+         return 
     await update.message.reply_text(format_weather(data), parse_mode='Markdown')
 
 async def sun(update: Update, context: ContextTypes.DEFAULT_TYPE):
     openweather_token = context.bot_data['openweather_token']
+
+    if not context.args:
+            await update.message.reply_text("⚠️ *Veuillez entrer un nom de ville.*\nExemple : `/sun Paris`", parse_mode='Markdown')
+            return  
+    
     city = context.args[0]
     data = get_weather(city, openweather_token)
+    if data is None:
+         await update.message.reply_text("⚠️ *Ville introuvable.*\n Vérifiez le nom et réessayez.", parse_mode="Markdown")
+         return 
     await update.message.reply_text(format_sun(data), parse_mode='Markdown')
 
 def run_bot(TELEGRAM_TOKEN, OPENWEATHER_TOKEN):
     # init application
     application = ApplicationBuilder().token(TELEGRAM_TOKEN).build()
     application.bot_data['openweather_token'] = OPENWEATHER_TOKEN
-    # creation of handler
+    # creation of handlers
     start_handler = CommandHandler('start', start)
     meteo_handler = CommandHandler('meteo', meteo)
     sun_handler = CommandHandler('sun', sun)
     application.add_handler(start_handler)
     application.add_handler(meteo_handler)
     application.add_handler(sun_handler)
-    
+
     application.run_polling()
