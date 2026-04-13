@@ -1,5 +1,5 @@
 import requests
-
+from datetime import datetime, timedelta, timezone
 KELVIN = 273.15
 
 def get_weather(city, KEY):
@@ -7,6 +7,7 @@ def get_weather(city, KEY):
     return response.json()
 
 def format_weather(data):
+    # import data
     city = data['name']
     country = data['sys']['country']
     temp = round(data['main']['temp'] - KELVIN, 1)
@@ -25,3 +26,37 @@ def format_weather(data):
         f"💧 Humidité *{humidity}%*\n"
         f"💨 Vent *{wind} km/h*"
     )
+
+def format_sun(data):
+    # import data 
+    lat = data['coord']['lat']
+    lon = data['coord']['lon']
+    sunrise = data['sys']['sunrise']
+    sunset = data['sys']['sunset']
+    city = data['name']
+    country = data['sys']['country']
+    timezone_offset = data['timezone']  
+    cloud = data["clouds"]["all"]
+
+    # convert Unix time to UTC
+    tz = timezone(timedelta(seconds=timezone_offset))
+    sunrise_dt = datetime.fromtimestamp(sunrise, tz)
+    sunset_dt = datetime.fromtimestamp(sunset, tz)
+    
+    return (
+        f"📍 *{city}* — {country}\n"
+        f"\n"
+        f"🌅 Lever du soleil : *{sunrise_dt.strftime('%H:%M')}*\n"
+        f"🌇 Coucher du soleil : *{sunset_dt.strftime('%H:%M')}*\n"
+        f"\n"
+        f"☁️ Nuage: *{cloud}%*\n"
+        f"\n"
+        f"L'indice UV max est de {get_uv_index(lat,lon)} "
+    )
+
+def get_uv_index(lat, lon):
+    # using open meteo
+    response = requests.get(f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&daily=uv_index_max&forecast_days=1")
+    data = response.json()
+    return data['daily']['uv_index_max'][0]
+
