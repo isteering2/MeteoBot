@@ -28,7 +28,7 @@ async def meteo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not context.args:
         await update.message.reply_text("⚠️ *Veuillez entrer un nom de ville.*\nExemple : `/meteo Paris`", parse_mode='Markdown')
         return
-    city = context.args[0]
+    city = " ".join(context.args)
     data = get_weather(city, openweather_token)
     if data is None:
         await update.message.reply_text("⚠️ *Ville introuvable.*\n Vérifiez le nom et réessayez.", parse_mode="Markdown")
@@ -43,7 +43,7 @@ async def sun(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("⚠️ *Veuillez entrer un nom de ville.*\nExemple : `/sun Paris`", parse_mode='Markdown')
         return
 
-    city = context.args[0]
+    city = " ".join(context.args)
     data = get_weather(city, openweather_token)
     if data is None:
         await update.message.reply_text("⚠️ *Ville introuvable.*\n Vérifiez le nom et réessayez.", parse_mode="Markdown")
